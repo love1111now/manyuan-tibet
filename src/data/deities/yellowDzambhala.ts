@@ -179,7 +179,7 @@ export const yellow: Deity = {
       name: "先止漏・穩住現在的狀態", 
       price: 490, 
       blurb: "適合：剛開始覺得財務不對勁，還在觀望。先讓狀況不要繼續惡化，是第一步。", 
-      url: "https://cart.cashier.ecpay.com.tw/qp/z4W0?utm_source=website&utm_medium=deity_page&utm_campaign=yellow_490",
+      url: "https://cart.cashier.ecpay.com.tw/qp/z4W0",
       suitableFor: ["月光族", "減少支出"]
     },
     { 
@@ -187,7 +187,7 @@ export const yellow: Deity = {
       name: "讓現金流回正・最多人從這裡開始", 
       price: 980, 
       blurb: "如果你收入卡住一段時間了，這個方案通常最有感。多數人反映從這裡開始明顯變順。", 
-      url: "https://cart.cashier.ecpay.com.tw/qp/z4XF?utm_source=website&utm_medium=deity_page&utm_campaign=yellow_980",
+      url: "https://cart.cashier.ecpay.com.tw/qp/z4XF",
       hot: true,
       badge: "最多人選",
       suitableFor: ["卡關一段時間", "願能擴增財庫"]
@@ -197,7 +197,7 @@ export const yellow: Deity = {
       name: "全面重建・直接翻轉長期低潮", 
       price: 1860, 
       blurb: "適合：卡住超過一年，或想一次做全面清理與重建的人。", 
-      url: "https://cart.cashier.ecpay.com.tw/qp/z4Y3?utm_source=website&utm_medium=deity_page&utm_campaign=yellow_1860",
+      url: "https://cart.cashier.ecpay.com.tw/qp/z4Y3",
       suitableFor: ["長期低潮", "想一次突破"]
     }
   ],

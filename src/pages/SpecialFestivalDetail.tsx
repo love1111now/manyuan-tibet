@@ -6,7 +6,7 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import StickyCta from "@/components/StickyCta";
 import FloatingFb from "@/components/FloatingFb";
-import { trackEvent } from "@/lib/tracking";
+import { getCheckoutUrl, trackEvent } from "@/lib/tracking";
 
 function DocumentaryImage({ src, alt, className = "", priority = false, fit = "cover" }: { src: string; alt: string; className?: string; priority?: boolean; fit?: "cover" | "contain" }) {
   return (
@@ -158,7 +158,8 @@ export default function SpecialFestivalDetail({ slug }: { slug: string }) {
   }
 
   const Icon = data.icon;
-  const checkoutUrl = SPECIAL_FESTIVAL_CHECKOUT_URLS[slug as FestivalSlug];
+  // ── 第 3 期 3.1：祭典結帳連結經 getCheckoutUrl 附加已保存的歸因參數 ──
+  const checkoutUrl = getCheckoutUrl(SPECIAL_FESTIVAL_CHECKOUT_URLS[slug as FestivalSlug]);
   // ── 第 1 期 1.2：祭典「立即登記」補 InitiateCheckout（原先完全漏計）──
   const handleFestivalCheckout = () => {
     trackEvent("begin_checkout", {
