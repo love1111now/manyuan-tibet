@@ -6,7 +6,7 @@ Design philosophy: Neo-thangka noir (Mobile Typography & UX Defense)
 - 100% Unabbreviated Production Ready Code.
 */
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import StickyCta from "@/components/StickyCta";
@@ -18,13 +18,6 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-
 import { 
   CheckCircle2, 
   MessageCircle, 
@@ -36,7 +29,6 @@ import {
   Info,
   Layers,
   ArrowRight,
-  Sparkles,
   Coffee,
   Coins,
   Home,
@@ -49,6 +41,9 @@ import { Link } from "wouter";
 
 // 🚨 關鍵修正：將 DEITIES 來源從 @/lib/siteData 改為 @/data/deities
 import { DEITIES } from "@/data/deities";
+
+// ── 第 2 期 2.4：/pay 常駐提示共用 2.5 的 REMARK_TEMPLATE，避免兩邊寫法分叉 ──
+import { REMARK_TEMPLATE } from "@/components/deity/DeityPlanSelection";
 
 
 // ── 第 1 期 1.4：全站方案 id 與 GA4 items（模組常數，供 ViewContent／ViewPlans 共用）──
@@ -127,6 +122,28 @@ export default function Pay() {
         currency: 'TWD',
         num_items: 1
       });
+    }
+  };
+
+  // ── 第 2 期 2.4：每張方案卡常駐提示的「複製範本」狀態（以 plan id 區分，
+  // 避免共用單一 copied 造成「點一張、四張都顯示已複製」）──
+  const [copiedPlanId, setCopiedPlanId] = useState<string | null>(null);
+
+  // navigator.clipboard 在手機瀏覽器普遍可用（需安全上下文）；不支援或寫入被拒時不報錯，
+  // 範本文字本身可長按選取複製（寫法比照 DeityPlanSelection.tsx 2.5）。
+  const clipboardSupported =
+    typeof navigator !== "undefined" &&
+    !!navigator.clipboard &&
+    typeof navigator.clipboard.writeText === "function";
+
+  const copyTemplate = async (planId: string) => {
+    if (!clipboardSupported) return;
+    try {
+      await navigator.clipboard.writeText(REMARK_TEMPLATE);
+      setCopiedPlanId(planId);
+      window.setTimeout(() => setCopiedPlanId(null), 2000);
+    } catch {
+      // 剪貼簿寫入被拒（例如權限）時不報錯，改由使用者長按文字選取複製。
     }
   };
 
@@ -444,70 +461,47 @@ export default function Pay() {
                             祈願越真實越好！委託時請於綠界<strong className="text-foreground/90 font-bold">備註欄</strong>寫下您的：<span className="text-foreground font-bold">姓名、居住地與目前的生命掙扎</span>。
                           </div>
 
-                          <Dialog>
-                            <DialogTrigger asChild>
-                              <Button className="h-14 w-full text-sm md:text-base font-bold tracking-[0.15em] uppercase gold-border bg-primary text-primary-foreground shadow-lg transition-all hover:scale-[1.02] active:scale-95">
-                                護持 NT${p.price.toLocaleString()}，啟動造冊 <ArrowRight className="h-4 w-4 md:h-5 md:w-5 ml-2" />
+                          {/* ── 第 2 期 2.4：一段式直連綠界（Dialog 已移除；寫法比照本尊頁一段式）── */}
+                          <a
+                            href={p.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="block w-full"
+                            onClick={() => handleTrackCheckout(p.id, p.name, p.price, d.name)}
+                          >
+                            <Button className="h-14 w-full text-sm md:text-base font-bold tracking-[0.15em] uppercase gold-border bg-primary text-primary-foreground shadow-lg transition-all hover:scale-[1.02] active:scale-95">
+                              護持 NT${p.price.toLocaleString()}，啟動造冊 <ArrowRight className="h-4 w-4 md:h-5 md:w-5 ml-2" />
+                            </Button>
+                          </a>
+
+                          {/* ── 第 2 期 2.4：Dialog 兩項確認改為方案卡常駐提示 ──
+                              備註欄說明沿用卡片上方既有提示；「王小明」範例隨 Dialog 退場，
+                              改用與 2.5 共用的空白欄位範本 REMARK_TEMPLATE。
+                              SSL 說明沿用卡片下方既有信任行，不重複加；
+                              第 1 期 1.8 承諾句隨 Dialog 消失，不另改。 */}
+                          <div className="rounded-lg border border-primary/20 bg-background/50 p-3 text-left">
+                            <p className="text-[11px] md:text-xs text-muted-foreground leading-relaxed">
+                              點進綠界後只需填備註欄，不用註冊。
+                            </p>
+                            <p className="mt-2 text-[11px] md:text-xs text-foreground/80 leading-relaxed break-words select-all">
+                              {REMARK_TEMPLATE}
+                            </p>
+                            {clipboardSupported ? (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => copyTemplate(p.id)}
+                                aria-live="polite"
+                                className="mt-2 h-9 w-full text-xs font-bold tracking-widest"
+                              >
+                                {copiedPlanId === p.id ? "已複製" : "複製範本"}
                               </Button>
-                            </DialogTrigger>
-                            <DialogContent className="max-w-md w-[95%] p-0 overflow-hidden bg-background border-primary/30 shadow-2xl rounded-xl">
-                              
-                              <div className="bg-primary/5 p-6 md:p-8 pb-5 md:pb-6 border-b border-primary/20 text-center relative overflow-hidden">
-                                <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
-                                  <Sparkles className="w-16 h-16 md:w-24 md:h-24 text-primary" />
-                                </div>
-                                <Badge className="bg-primary/10 text-primary gold-border mb-3 md:mb-4 font-bold tracking-widest text-[9px] md:text-[10px]">志工陪伴通道</Badge>
-                                <DialogTitle className="text-xl md:text-3xl font-display text-foreground/90 tracking-wide">
-                                  深呼吸，我們準備啟程
-                                </DialogTitle>
-                                <p className="text-xs md:text-sm text-muted-foreground mt-2 md:mt-3 readable">
-                                  為了確保您的祈願能精準傳達至壇城，<br className="hidden md:block"/>請在進入綠界前，跟著我們確認以下兩件事：
-                                </p>
-                              </div>
-
-                              <div className="p-5 md:p-8 space-y-6 md:space-y-7">
-                                <div className="flex gap-3 md:gap-4 items-start">
-                                  <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-primary/15 flex items-center justify-center text-primary font-bold shrink-0 gold-border mt-0.5 text-xs md:text-sm shadow-sm">1</div>
-                                  <div>
-                                    <div className="font-bold text-foreground/90 text-base md:text-lg">備妥您的真實心音</div>
-                                    <div className="text-xs md:text-sm text-muted-foreground mt-1.5 leading-relaxed">
-                                      進入綠界後，請滑到最下方的<strong className="text-foreground">「備註欄 (Remark)」</strong>，寫下您的：姓名、生辰、與此刻最想改變的困境。
-                                    </div>
-                                    {/* 🟢 補回被我不慎刪減的範例提示區塊 */}
-                                    <div className="mt-3 p-3 md:p-4 bg-background/50 border border-primary/20 rounded-md font-mono text-[11px] md:text-[13px] text-muted-foreground shadow-inner leading-relaxed">
-                                      <span className="text-primary font-bold">📝 填寫範例：</span><br/>
-                                      王小明，50年1月1日<br/>
-                                      祈求{d.name}加持，{p.name.split(/[｜：]/)[0]}。
-                                    </div>
-                                  </div>
-                                </div>
-
-                                <div className="flex gap-3 md:gap-4 items-start">
-                                  <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-primary/15 flex items-center justify-center text-primary font-bold shrink-0 gold-border mt-0.5 text-xs md:text-sm shadow-sm">2</div>
-                                  <div>
-                                    <div className="font-bold text-foreground/90 text-base md:text-lg">放心交給安全系統</div>
-                                    <div className="text-xs md:text-sm text-muted-foreground mt-1.5 leading-relaxed">
-                                      點擊下方按鈕後，您將進入綠界的 256-bit SSL 加密通道。付款完成後，綠界會寄通知信到您填寫的 E-mail，志工將於 24 小時內完成造冊。
-                                    </div>
-                                  </div>
-                                </div>
-
-                                <div className="pt-2 md:pt-4">
-                                  <a
-                                    href={p.url}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="block w-full"
-                                    onClick={() => handleTrackCheckout(p.id, p.name, p.price, d.name)}
-                                  >
-                                    <Button className="w-full h-14 md:h-16 bg-primary hover:bg-primary/90 text-primary-foreground text-sm md:text-lg font-bold shadow-xl transition-all active:scale-95 tracking-[0.1em] md:tracking-[0.15em] group">
-                                      前往綠界安全通道，護持 NT${p.price.toLocaleString()} <ArrowRight className="h-4 w-4 md:h-5 md:w-5 ml-2 group-hover:translate-x-1 transition-transform" />
-                                    </Button>
-                                  </a>
-                                </div>
-                              </div>
-                            </DialogContent>
-                          </Dialog>
+                            ) : (
+                              <p className="mt-2 text-[11px] text-muted-foreground/70 leading-relaxed">
+                                長按上方文字即可選取複製。
+                              </p>
+                            )}
+                          </div>
                           
                           <div className="flex flex-col items-center gap-2.5 pt-4 border-t border-border/30">
                             <div className="flex items-center gap-1.5 text-[9px] md:text-[11px] text-muted-foreground font-bold tracking-widest">
