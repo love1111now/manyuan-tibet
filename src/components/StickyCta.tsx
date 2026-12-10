@@ -82,10 +82,17 @@ export default function StickyCta() {
           onClick={() => {
             if (typeof window === "undefined") return;
 
-            // ── GA4：begin_checkout ──────────────────────────────────
-            window.gtag?.("event", "begin_checkout", {
+            // ── 第 1 期 1.1：只留 trackEvent 單一路徑，避免同一點擊計 2 次 InitiateCheckout。
+            // trackEvent('begin_checkout') 內部已同時送 GA4 begin_checkout 與 fbq InitiateCheckout。
+            trackEvent("begin_checkout", {
               currency: "TWD",
               value: hotPlan.price,
+              deity: deity.key,
+              plan_name: hotPlan.name,
+              content_ids: [hotPlan.id],
+              content_name: hotPlan.name,
+              content_type: "product",
+              num_items: 1,
               items: [
                 {
                   item_id: hotPlan.id,
@@ -95,25 +102,6 @@ export default function StickyCta() {
                   quantity: 1,
                 },
               ],
-            });
-
-            // ── FB Pixel：InitiateCheckout（補齊 content_ids）────────
-            window.fbq?.("track", "InitiateCheckout", {
-              content_ids: [hotPlan.id],
-              content_name: hotPlan.name,
-              content_type: "product",
-              value: hotPlan.price,
-              currency: "TWD",
-              num_items: 1,
-            });
-
-            // ── 原有 trackEvent（保留不動）───────────────────────────
-            trackEvent("begin_checkout", {
-              currency: "TWD",
-              value: hotPlan.price,
-              deity: deity.key,
-              plan_name: hotPlan.name,
-              items: [{ item_name: `${deity.name}-${hotPlan.name}`, price: hotPlan.price }],
             });
           }}
           className="flex items-center gap-3 h-14 px-6 rounded-full gold-border bg-primary text-primary-foreground font-bold tracking-wider text-sm shadow-2xl hover:scale-[1.02] active:scale-95 transition-all"
