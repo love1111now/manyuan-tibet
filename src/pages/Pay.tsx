@@ -6,7 +6,7 @@ Design philosophy: Neo-thangka noir (Mobile Typography & UX Defense)
 - 100% Unabbreviated Production Ready Code.
 */
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import StickyCta from "@/components/StickyCta";
@@ -49,8 +49,68 @@ import { Link } from "wouter";
 // 🚨 關鍵修正：將 DEITIES 來源從 @/lib/siteData 改為 @/data/deities
 import { DEITIES } from "@/data/deities";
 
+
+// ── 第 1 期 1.4：全站方案 id 與 GA4 items（模組常數，供 ViewContent／ViewPlans 共用）──
+const ALL_PLAN_IDS = DEITIES.flatMap((d) => d.plans.map((p) => p.id));
+const ALL_PLAN_ITEMS = DEITIES.flatMap((d) =>
+  d.plans.map((p) => ({
+    item_id: p.id,
+    item_name: `${d.name}-${p.name}`,
+    price: p.price,
+    currency: "TWD",
+  }))
+);
+
 export default function Pay() {
-  
+
+  // ── 第 1 期 1.4：/pay 補 ViewContent（value 490 為該頁實際最低方案價）
+  // 與 ViewPlans（方案總覽區進入視窗 20% 時觸發，一頁一次，比照 DeityPlanSelection.tsx）。
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const timer = setTimeout(() => {
+      window.fbq?.("track", "ViewContent", {
+        content_ids: ALL_PLAN_IDS,
+        content_name: "法事方案與登記",
+        content_type: "product",
+        value: 490,
+        currency: "TWD",
+      });
+      window.gtag?.("event", "view_item", {
+        currency: "TWD",
+        value: 490,
+        items: ALL_PLAN_ITEMS,
+      });
+    }, 800);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const plansViewRef = useRef<HTMLElement>(null);
+  const plansTrackedRef = useRef(false);
+
+  useEffect(() => {
+    const el = plansViewRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !plansTrackedRef.current) {
+          plansTrackedRef.current = true;
+          window.fbq?.("trackCustom", "ViewPlans", {
+            content_name: "法事方案與登記",
+            content_ids: ALL_PLAN_IDS,
+            currency: "TWD",
+          });
+          window.gtag?.("event", "view_item_list", {
+            item_list_name: "法事方案與登記",
+            items: ALL_PLAN_ITEMS,
+          });
+        }
+      },
+      { threshold: 0.2 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   const handleTrackCheckout = (planId: string, planName: string, price: number, deityName: string) => {
     if (typeof window !== "undefined") {
       window.gtag?.('event', 'begin_checkout', {
@@ -320,7 +380,7 @@ export default function Pay() {
         <div className="tibetan-divider h-12 opacity-60 mt-12" aria-hidden />
 
         {/* 方案列表總覽 */}
-        <section className="rounded-xl p-2 md:p-0 pt-8">
+        <section ref={plansViewRef} className="rounded-xl p-2 md:p-0 pt-8">
           <div className="text-[10px] md:text-xs tracking-[0.3em] uppercase text-muted-foreground font-bold mb-2">Restoration Catalog</div>
           <h2 className="font-display text-3xl md:text-5xl text-foreground/90">全站修復計畫總案冊</h2>
           <p className="mt-4 readable text-muted-foreground max-w-prose text-base md:text-lg">

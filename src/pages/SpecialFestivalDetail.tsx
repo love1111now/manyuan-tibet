@@ -180,6 +180,69 @@ export default function SpecialFestivalDetail({ slug }: { slug: string }) {
     });
   };
 
+  // ── 第 1 期 1.4：祭典細頁補 ViewContent（比照 Deity.tsx，載入後 800ms）。
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const timer = setTimeout(() => {
+      window.fbq?.("track", "ViewContent", {
+        content_ids: [`festival-${slug}`],
+        content_name: data.title,
+        content_type: "product",
+        value: 6000,
+        currency: "TWD",
+      });
+      window.gtag?.("event", "view_item", {
+        currency: "TWD",
+        value: 6000,
+        items: [
+          {
+            item_id: `festival-${slug}`,
+            item_name: data.title,
+            price: 6000,
+            currency: "TWD",
+          },
+        ],
+      });
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [slug]);
+
+  // ── 第 1 期 1.4：祭典細頁補 ViewPlans（價格卡進入視窗 20% 時觸發，一頁一次）。
+  // 註：ref 掛在 div 上，型別用 HTMLDivElement（方案原文寫 HTMLElement，tsc 會報錯，故修正）。
+  const plansViewRef = useRef<HTMLDivElement>(null);
+  const plansTrackedRef = useRef(false);
+
+  useEffect(() => {
+    const el = plansViewRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !plansTrackedRef.current) {
+          plansTrackedRef.current = true;
+          window.fbq?.("trackCustom", "ViewPlans", {
+            content_name: data.title,
+            content_ids: [`festival-${slug}`],
+            currency: "TWD",
+          });
+          window.gtag?.("event", "view_item_list", {
+            item_list_name: data.title,
+            items: [
+              {
+                item_id: `festival-${slug}`,
+                item_name: data.title,
+                price: 6000,
+                currency: "TWD",
+              },
+            ],
+          });
+        }
+      },
+      { threshold: 0.2 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [slug]);
+
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -216,7 +279,7 @@ export default function SpecialFestivalDetail({ slug }: { slug: string }) {
             <p className="mt-6 max-w-3xl text-base md:text-lg leading-loose text-muted-foreground">{data.intro}</p>
             <div className="mt-8 overflow-hidden rounded-3xl border border-primary/20 bg-black/30 shadow-2xl shadow-black/20"><div className="relative"><DocumentaryImage src={data.heroImage} alt={`${data.title}・特別祭典主視覺`} className="bg-black" fit="contain" priority /><div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" /><div className="absolute bottom-0 left-0 right-0 p-5 md:p-8"><p className="text-xs font-bold tracking-[0.28em] text-primary-foreground/80">藏傳佛教文化・特別祭典</p><p className="mt-2 font-display text-2xl text-white md:text-4xl">{data.kicker}</p></div></div></div>
 
-            <div className="mt-10 overflow-hidden rounded-2xl border border-primary/30 bg-card/70 shadow-lg">
+            <div ref={plansViewRef} className="mt-10 overflow-hidden rounded-2xl border border-primary/30 bg-card/70 shadow-lg">
               <div className="flex flex-col md:flex-row">
                 <div className="relative flex min-h-40 items-center justify-center border-b border-primary/20 bg-primary/5 px-8 py-7 md:w-56 md:border-b-0 md:border-r">
                   <div className="absolute inset-5 rounded-full border border-primary/15" />
