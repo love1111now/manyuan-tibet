@@ -64,6 +64,9 @@ export default function Home() {
 
   const displayedDeities = DEITIES.filter((d) => d.key !== "mahashri");
 
+  // ── 第 2 期 2.1：首頁價格錨點取全站方案最低價（取自資料，不寫死；祭典 NT$6,000 為固定檔期價）。──
+  const minPlanPrice = Math.min(...DEITIES.flatMap((d) => d.plans.map((p) => p.price)));
+
   const itemListSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -105,6 +108,8 @@ export default function Home() {
               <Link href="/pay" className="inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-md bg-primary px-7 py-3 text-sm font-bold tracking-widest text-primary-foreground gold-border shadow-lg transition-all hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">查看法事方案 <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
               <button type="button" onClick={() => scrollToSection("choose-path")} className="inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-primary/30 bg-background/40 px-7 py-3 text-sm font-bold tracking-widest text-foreground transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">先了解適合的法門</button>
             </div>
+            {/* ── 第 2 期 2.1：Hero 價格錨點（純文字，不加第二個按鈕；主 CTA 仍只有一個去 /pay）。── */}
+            <p className="mt-4 text-xs md:text-sm font-semibold tracking-widest text-muted-foreground">法事方案 NT${minPlanPrice.toLocaleString()} 起・特別祭典 NT$6,000／一季</p>
             <button type="button" onClick={() => scrollToSection("choose-path")} aria-label="向下選擇您的問題類型" className="mt-10 flex flex-col items-center justify-center opacity-70 hover:opacity-100 transition-opacity animate-bounce cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 rounded-lg p-2"><span className="text-[10px] tracking-[0.3em] uppercase font-bold text-primary mb-3">選擇您的問題類型</span><ArrowDown className="w-6 h-6 text-primary" aria-hidden="true" /></button>
           </div>
         </section>
@@ -136,7 +141,7 @@ export default function Home() {
                       <div className="absolute inset-0 bg-primary/0 transition-colors duration-700 group-hover:bg-primary/10 pointer-events-none" aria-hidden="true" />
                     </div>
                     <div className="p-8 flex flex-col justify-between">
-                      <div><div className="text-[10px] tracking-[0.25em] uppercase text-primary font-black mb-2 opacity-80">法門方向 · {d.primaryIntent}</div><div className="mt-1 font-display text-4xl group-hover:text-primary transition-colors">{d.name}</div><div className="mt-2 text-sm text-muted-foreground font-medium tracking-wide">{d.subtitle}</div><p className="mt-5 readable text-muted-foreground text-sm line-clamp-2 leading-relaxed opacity-70">{d.whyThisDeity?.[0]}</p><p className="mt-3 readable text-muted-foreground text-xs line-clamp-2 leading-relaxed opacity-50 italic">「{d.heroKicker}」</p></div>
+                      <div><div className="text-[10px] tracking-[0.25em] uppercase text-primary font-black mb-2 opacity-80">法門方向 · {d.primaryIntent}</div><div className="mt-1 font-display text-4xl group-hover:text-primary transition-colors">{d.name}</div><div className="mt-2 text-sm text-muted-foreground font-medium tracking-wide">{d.subtitle}</div><p className="mt-5 readable text-muted-foreground text-sm line-clamp-2 leading-relaxed opacity-70">{d.whyThisDeity?.[0]}</p><p className="mt-3 readable text-muted-foreground text-xs line-clamp-2 leading-relaxed opacity-50 italic">「{d.heroKicker}」</p><div className="mt-5 flex flex-wrap items-center gap-2 text-sm"><span className="font-bold text-foreground">NT${Math.min(...d.plans.map((p) => p.price)).toLocaleString()} 起</span>{(() => { const hotPlan = d.plans.find((p) => p.hot); return hotPlan ? (<span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary">{hotPlan.badge ?? "最多人選"} NT${hotPlan.price.toLocaleString()}</span>) : null; })()}</div></div>
                       <div className="mt-8 flex items-center gap-3 text-xs font-bold text-foreground/80 tracking-[0.2em] group-hover:translate-x-2 transition-transform uppercase" aria-hidden="true">了解法門與參與方式 <ArrowRight className="h-4 w-4 text-primary" /></div>
                     </div>
                   </div>
