@@ -10,6 +10,7 @@ import React, { useEffect, useRef } from "react";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import StickyCta from "@/components/StickyCta";
+import FloatingFb from "@/components/FloatingFb";
 // 🟢 AI SEO 必備：引入 Helmet 動態注入總覽頁 SEO 與定價型錄結構化資料
 import { Helmet } from "react-helmet-async";
 
@@ -535,6 +536,7 @@ export default function Pay() {
 
       <SiteFooter />
       <StickyCta />
+      <FloatingFb />
     </div>
   );
 }

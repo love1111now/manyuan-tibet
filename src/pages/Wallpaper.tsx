@@ -22,6 +22,7 @@ import { Link } from "wouter";
 import Seo from "@/components/Seo";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import FloatingFb from "@/components/FloatingFb";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -213,6 +214,7 @@ export default function Wallpaper() {
       </main>
 
       <SiteFooter />
+      <FloatingFb />
     </div>
   );
 }

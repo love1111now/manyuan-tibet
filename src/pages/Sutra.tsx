@@ -1,6 +1,7 @@
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import StickyCta from "@/components/StickyCta";
+import FloatingFb from "@/components/FloatingFb";
 import Seo from "@/components/Seo";
 
 import { Card } from "@/components/ui/card";
@@ -66,6 +67,7 @@ export default function Sutra() {
 
       <SiteFooter />
       <StickyCta />
+      <FloatingFb />
     </div>
   );
 }

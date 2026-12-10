@@ -2,6 +2,7 @@ import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SITE } from "@/lib/siteData";
+import FacebookIcon from "@/components/FacebookIcon";
 
 const nav = [
   { href: "/", label: "首頁" },
@@ -44,9 +45,10 @@ export default function SiteHeader() {
             href={SITE.fb}
             target="_blank"
             rel="noreferrer"
-            className="hidden sm:inline text-xs text-muted-foreground hover:text-foreground transition-colors"
+            aria-label="前往 Facebook 粉絲團「滿願藏庫」"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-primary/30 bg-background/60 text-[#0866FF] hover:bg-accent/40 transition-colors"
           >
-            Facebook
+            <FacebookIcon className="h-5 w-5" />
           </a>
           <Link href="/pay">
             <Button className="h-10 px-4 font-bold tracking-[0.2em] uppercase gold-border">
