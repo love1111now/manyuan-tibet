@@ -162,26 +162,34 @@ export default function Wallpaper() {
 
           <div className="grid gap-6 md:grid-cols-3">
             {[
-              { 
-                tag: "每週公告", 
-                title: "【隔週名冊公佈】最新功德名錄已全數送達壇城", 
-                desc: "感謝所有發心信眾，去識別化名單已正式發佈。您的每一分善意，我們皆如實造冊並由師兄姐完成儀軌對位...", 
-                Icon: CalendarCheck 
+              // ── 粉絲團方案 2：桌布頁 3 張卡片改為真實精選貼文（與首頁同一批，2026-12-04～12-10 當週；
+              // 日期為粉專發佈日，標題／摘要節錄自貼文原文，連結為該則貼文深連結，不再連粉專首頁）。──
+              {
+                tag: "財寶天王",
+                date: "2026-12-10",
+                title: "財寶天王｜願你所求有財，所行有福，所積皆成富足。",
+                desc: "財寶天王不只是象徵金銀財寶，更代表著財富的守護、福德的增長，以及生活資糧的豐足。",
+                url: "https://facebook.com/61583749010531/posts/pfbid02FuC1aPpvDGaRS9NzK8GkSHy5ZEAs9t72wJYJqo1NNVfG4E6nDomDqasxzCwkeze3l/",
+                Icon: CalendarCheck
               },
-              { 
-                tag: "真實轉變", 
-                title: "「從焦慮到平靜」：一位創業者的黃財神護持心得", 
-                desc: "「原本只是希望能改善現金流，沒想到最大的收穫是找回了失落已久的定見。」分享這則感人的回饋...", 
-                Icon: HeartHandshake 
+              {
+                tag: "作明佛母",
+                date: "2026-12-09",
+                title: "求姻緣，除了月老，你還可以認識一位更殊勝的本尊。",
+                desc: "作明佛母屬於懷愛本尊的重要修持系統，以懷愛、攝受、增進善緣為重要象徵。",
+                url: "https://facebook.com/61583749010531/posts/pfbid02XHyxZy9Po2xgp8YgoYwptKceBm9jUszivacxnRxB9YUvvZTGi4uyX54au8aKm1Stl/",
+                Icon: HeartHandshake
               },
-              { 
-                tag: "志工日誌", 
-                title: "不支薪的堅持：為什麼我們要花時間做這件事？", 
-                desc: "在台北忙碌的節奏中，我們一群志工選擇在晚間靜心造冊。這不是工作，而是我們與您的共同修持過程...", 
-                Icon: MessageCircle 
+              {
+                tag: "黃財神",
+                date: "2026-12-07",
+                title: "黃財神｜日常裡的修行，把祝福帶回家",
+                desc: "黃財神的法門，之所以在現代依然如此撫慰人心，正是因為祂理解我們在世俗生活裡的掙扎。",
+                url: "https://facebook.com/61583749010531/posts/pfbid0ywJkiwYXfAuLvKUDrAtu5VxkhXu6seUhgLcYnruKepSD9An5U2U4ppbCfpYNUaDPl/",
+                Icon: MessageCircle
               }
             ].map((post, idx) => (
-              <a key={idx} href={SITE.fb} target="_blank" rel="noreferrer" className="block group">
+              <a key={idx} href={post.url} target="_blank" rel="noreferrer" className="block group">
                 <Card className="p-8 h-full gold-border bg-card/70 paper-grain hover:bg-accent/10 hover:border-[#0866FF]/40 transition-all duration-500 relative flex flex-col justify-between group-hover:-translate-y-1">
                   <div>
                     <div className="flex items-center justify-between mb-6">
@@ -191,6 +199,7 @@ export default function Wallpaper() {
                     <div className="font-display text-xl text-foreground/90 leading-snug mb-4 group-hover:text-primary transition-colors">
                       {post.title}
                     </div>
+                    <div className="text-xs text-muted-foreground mb-4">{post.date}</div>
                     <p className="text-sm text-muted-foreground readable leading-loose opacity-80">
                       {post.desc}
                     </p>

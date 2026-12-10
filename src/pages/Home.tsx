@@ -8,6 +8,7 @@ import { useEffect } from "react";
 import SiteFooter from "@/components/SiteFooter";
 import StickyCta from "@/components/StickyCta";
 import FloatingFb from "@/components/FloatingFb";
+import FacebookIcon from "@/components/FacebookIcon";
 import TreasuryQuiz from "@/components/TreasuryQuiz";
 // 🟢 AI SEO 必備：引入 Helmet 動態注入首頁專屬 SEO 與清單結構化資料
 import { Helmet } from "react-helmet-async";
@@ -31,7 +32,7 @@ import {
   ArrowDown
 } from "lucide-react";
 
-import { VISUALS, HOME_TESTIMONIALS } from "@/lib/siteData";
+import { VISUALS, HOME_TESTIMONIALS, SITE } from "@/lib/siteData";
 import { DEITIES } from "@/data/deities";
 
 export default function Home() {
@@ -67,6 +68,33 @@ export default function Home() {
 
   // ── 第 2 期 2.1：首頁價格錨點取全站方案最低價（取自資料，不寫死；祭典 NT$6,000 為固定檔期價）。──
   const minPlanPrice = Math.min(...DEITIES.flatMap((d) => d.plans.map((p) => p.price)));
+
+  // ── 粉絲團方案 2：首頁精選貼文（真實粉專貼文，2026-12-04～12-10 當週；日期為粉專發佈日）。
+  // 標題／摘要節錄自貼文原文，不虛構；連結為該則貼文深連結。卡片不用圖片，只用文字卡片。
+  // 每週發文後人工更換，優先黃財神／作明佛母主打。──
+  const FEATURED_POSTS = [
+    {
+      tag: "財寶天王",
+      date: "2026-12-10",
+      title: "財寶天王｜願你所求有財，所行有福，所積皆成富足。",
+      summary: "財寶天王不只是象徵金銀財寶，更代表著財富的守護、福德的增長，以及生活資糧的豐足。",
+      url: "https://facebook.com/61583749010531/posts/pfbid02FuC1aPpvDGaRS9NzK8GkSHy5ZEAs9t72wJYJqo1NNVfG4E6nDomDqasxzCwkeze3l/",
+    },
+    {
+      tag: "作明佛母",
+      date: "2026-12-09",
+      title: "求姻緣，除了月老，你還可以認識一位更殊勝的本尊。",
+      summary: "作明佛母屬於懷愛本尊的重要修持系統，以懷愛、攝受、增進善緣為重要象徵。",
+      url: "https://facebook.com/61583749010531/posts/pfbid02XHyxZy9Po2xgp8YgoYwptKceBm9jUszivacxnRxB9YUvvZTGi4uyX54au8aKm1Stl/",
+    },
+    {
+      tag: "黃財神",
+      date: "2026-12-07",
+      title: "黃財神｜日常裡的修行，把祝福帶回家",
+      summary: "黃財神的法門，之所以在現代依然如此撫慰人心，正是因為祂理解我們在世俗生活裡的掙扎。",
+      url: "https://facebook.com/61583749010531/posts/pfbid0ywJkiwYXfAuLvKUDrAtu5VxkhXu6seUhgLcYnruKepSD9An5U2U4ppbCfpYNUaDPl/",
+    },
+  ];
 
   const itemListSchema = {
     "@context": "https://schema.org",
@@ -158,6 +186,35 @@ export default function Home() {
         <section aria-labelledby="home-testimonials-heading" className="mx-auto max-w-6xl px-4 pt-10 pb-8 md:pt-16"><div className="text-center max-w-3xl mx-auto"><div className="inline-flex items-center gap-2 text-[10px] md:text-xs tracking-[0.3em] uppercase text-primary font-bold mb-4 bg-primary/5 px-3 py-1.5 rounded-sm"><Quote className="w-4 h-4" /> 真實參與回饋</div><h2 id="home-testimonials-heading" className="font-display text-3xl md:text-5xl tracking-tight">有人走過，也願意分享</h2><p className="mt-4 text-sm md:text-base leading-7 text-muted-foreground">以下為滿願藏庫既有的真實參與回饋。個人經驗各有不同，不代表任何特定結果的保證。</p></div><div className="mt-8 grid gap-4 md:grid-cols-3">{HOME_TESTIMONIALS.map((item)=><Card key={item.title} className="p-6 md:p-7 gold-border bg-card/70 paper-grain"><Quote className="h-5 w-5 text-primary/70" aria-hidden="true" /><h3 className="mt-4 font-display text-xl md:text-2xl">{item.title}</h3><p className="mt-3 text-sm leading-7 text-muted-foreground">{item.body}</p><p className="mt-5 border-t border-border/50 pt-3 text-xs text-primary/70">— {item.by}</p></Card>)}</div><div className="mt-6 text-center"><Link href="/proof" className="inline-flex items-center gap-2 text-sm font-bold text-primary hover:underline">查看更多回饋與透明說明 <ArrowRight className="h-4 w-4" /></Link></div></section>
 
         <section aria-label="免費贈品區塊" className="mx-auto max-w-6xl px-4 pt-10 pb-16"><Card className="gold-border bg-card/70 overflow-hidden paper-grain hover:border-primary/40 transition-colors"><div className="grid md:grid-cols-[1fr_260px] items-center gap-6"><div className="p-7 md:p-10"><div className="text-[10px] tracking-[0.3em] uppercase text-primary font-bold flex items-center gap-2 mb-2" aria-hidden="true"><Download className="w-4 h-4" /> Free Gift</div><h2 className="font-display text-3xl md:text-4xl">黃財神手機桌布免費下載</h2><p className="mt-4 readable text-muted-foreground text-lg leading-relaxed max-w-2xl">慶祝 FB 粉絲團成立，我們製作了專屬的高畫質桌布送給您。<br/>願您每天打開手機，都記得：<strong className="text-foreground">您的財庫正在回正，您值得被善緣與資糧好好照顧。</strong></p><div className="mt-8"><Link href="/wallpaper" aria-label="前往下載黃財神免費手機桌布" className="inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-md"><Button variant="outline" tabIndex={-1} className="gold-border tracking-[0.2em] font-bold h-14 px-8 text-lg hover:bg-primary/10 pointer-events-none">前往免費領取 <ArrowRight className="h-4 w-4 ml-2" aria-hidden="true" /></Button></Link></div></div><div className="hidden md:block h-[320px] w-full" aria-hidden="true"><img src={DEITIES.find(d=>d.key==='yellow')?.heroImage} alt="" className="h-full w-full object-cover border-l border-border/50 opacity-80" loading="lazy" /></div></div></Card></section>
+
+        {/* ── 粉絲團方案 2：首頁精選貼文區塊（靜態手寫卡片，無 SDK／無 iframe／無 Page Plugin）。
+            位置在桌布區塊之後、見證區之後，不在首屏、不插在 Hero 與本尊卡片牆之間、不在結帳動線上。
+            手機版 1 欄堆疊（grid 預設單欄，md 以上 3 欄）。── */}
+        <section aria-labelledby="featured-posts-heading" className="mx-auto max-w-6xl px-4 pt-10 pb-8 md:pt-16">
+          <div className="text-center max-w-3xl mx-auto">
+            <div className="inline-flex items-center gap-2 text-[10px] md:text-xs tracking-[0.3em] uppercase text-primary font-bold mb-4 bg-primary/5 px-3 py-1.5 rounded-sm"><FacebookIcon className="h-4 w-4 text-[#0866FF]" /> 粉絲專頁精選</div>
+            <h2 id="featured-posts-heading" className="font-display text-3xl md:text-5xl tracking-tight">粉專最新精選</h2>
+            <p className="mt-4 text-sm md:text-base leading-7 text-muted-foreground">每週從滿願藏庫粉絲專頁挑選最新貼文，看看最近的法門分享與法事動態。</p>
+          </div>
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {FEATURED_POSTS.map((post) => (
+              <a key={post.url} href={post.url} target="_blank" rel="noreferrer" className="block group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-xl">
+                <Card className="p-6 md:p-7 h-full gold-border bg-card/70 paper-grain hover:border-[#0866FF]/40 transition-colors">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold tracking-widest text-primary">{post.tag}</span>
+                    <time dateTime={post.date} className="text-xs text-muted-foreground">{post.date}</time>
+                  </div>
+                  <h3 className="mt-4 font-display text-xl md:text-2xl leading-snug group-hover:text-primary transition-colors">{post.title}</h3>
+                  <p className="mt-3 text-sm leading-7 text-muted-foreground">{post.summary}</p>
+                  <div className="mt-5 flex items-center gap-2 text-xs font-bold tracking-widest text-[#0866FF] uppercase">在 Facebook 查看完整貼文 <ArrowRight className="h-3 w-3" /></div>
+                </Card>
+              </a>
+            ))}
+          </div>
+          <div className="mt-8 text-center">
+            <a href={SITE.fb} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-[#0866FF] px-7 py-3 text-sm font-bold tracking-widest text-white shadow-lg transition-all hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><FacebookIcon className="h-4 w-4" /> 追蹤滿願藏庫粉專</a>
+          </div>
+        </section>
 
         <section aria-labelledby="trust-heading" className="mx-auto max-w-6xl px-4 py-16 md:py-24"><div className="text-center max-w-3xl mx-auto"><div className="inline-flex items-center gap-2 text-[10px] md:text-xs tracking-[0.3em] uppercase text-primary font-bold mb-4 bg-primary/5 px-3 py-1.5 rounded-sm"><ShieldCheck className="w-4 h-4" /> 清楚說明・安心選擇</div><h2 id="trust-heading" className="font-display text-4xl md:text-6xl tracking-tight">在決定之前，先把事情看懂</h2><p className="mt-6 readable text-muted-foreground text-base md:text-lg leading-relaxed">我們不以個案故事或結果保證催促您。先了解法門、流程、費用與付款方式，再決定是否參與，才是更安心的選擇。</p></div><div className="mt-10 grid gap-5 md:grid-cols-3">{[["法門先說清楚","每一項法事都有對應的本尊、經典脈絡與適合情境，先理解再選擇。"],["付款流程透明","本站不要求您在網站表單重複填寫祈願資料；需要的登記資訊依各方案說明，在綠界付款流程中完成。"],["不保證世俗結果","祈願與修持不是交易或結果保證。網站會清楚區分宗教信仰、文化傳統與可驗證的行政流程。"]].map(([title,body])=><Card key={title} className="p-7 md:p-8 gold-border bg-card/70 paper-grain"><div className="h-10 w-10 rounded-full border border-primary/30 bg-primary/10 flex items-center justify-center text-primary mb-5"><ShieldCheck className="w-5 h-5" aria-hidden="true" /></div><h3 className="font-display text-2xl text-foreground/90">{title}</h3><p className="mt-3 text-sm md:text-base leading-relaxed text-muted-foreground">{body}</p></Card>)}</div><div className="mt-10 text-center"><Link href="/proof" className="inline-flex items-center gap-2 text-sm font-bold text-primary hover:underline">查看完整透明說明 <ArrowRight className="w-4 h-4" /></Link></div></section>
       </main>
