@@ -41,7 +41,7 @@ export const medicineBuddha: Deity = {
       {
         id: 2,
         title: "放心交給安全系統",
-        desc: "您將進入綠界 256-bit SSL 加密通道。付款完成後，系統會自動引導您回來，我們會在成功頁面等您。"
+        desc: "您將進入綠界 256-bit SSL 加密通道。付款完成後，綠界會寄通知信到您填寫的 E-mail，志工將於 24 小時內完成造冊。"
       }
     ]
   },

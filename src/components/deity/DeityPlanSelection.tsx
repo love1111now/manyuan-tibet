@@ -1,14 +1,37 @@
 // src/components/deity/DeityPlanSelection.tsx
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowRight } from "lucide-react";
 import { type Deity } from "@/lib/siteData";
 
+// ── 第 2 期 2.5：綠界備註欄可複製範本（只給欄位，不寫範例內容）──
+// 2.4（/pay 一段式）上線時，Pay.tsx 的常駐提示應共用此字串，避免兩邊寫法分叉。
+export const REMARK_TEMPLATE = "祈福者姓名：＿＿／出生年月日：＿＿／祈願事項：＿＿";
+
 export default function DeityPlanSelection({ d }: { d: Deity }) {
   const sectionRef = useRef<HTMLElement>(null);
   const trackedRef = useRef(false);
+  const [copied, setCopied] = useState(false);
+
+  // navigator.clipboard 在手機瀏覽器普遍可用（需安全上下文）；不支援或寫入被拒時不報錯，
+  // 範本文字本身可長按選取複製。
+  const clipboardSupported =
+    typeof navigator !== "undefined" &&
+    !!navigator.clipboard &&
+    typeof navigator.clipboard.writeText === "function";
+
+  const copyTemplate = async () => {
+    if (!clipboardSupported) return;
+    try {
+      await navigator.clipboard.writeText(REMARK_TEMPLATE);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // 剪貼簿寫入被拒（例如權限）時不報錯，改由使用者長按文字選取複製。
+    }
+  };
 
   const scrollToId = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -171,6 +194,30 @@ export default function DeityPlanSelection({ d }: { d: Deity }) {
                 <span>✓ 24h 內志工造冊回覆</span>
                 <span>·</span>
                 <span>綠界科技金流</span>
+              </div>
+              {/* ── 第 2 期 2.5：綠界備註欄說明＋可複製範本 ── */}
+              <div className="rounded-lg border border-primary/20 bg-background/50 p-3 text-left">
+                <p className="text-[11px] md:text-xs text-muted-foreground leading-relaxed">
+                  點進綠界後只需填備註欄，不用註冊。
+                </p>
+                <p className="mt-2 text-[11px] md:text-xs text-foreground/80 leading-relaxed break-words select-all">
+                  {REMARK_TEMPLATE}
+                </p>
+                {clipboardSupported ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={copyTemplate}
+                    aria-live="polite"
+                    className="mt-2 h-9 w-full text-xs font-bold tracking-widest"
+                  >
+                    {copied ? "已複製" : "複製範本"}
+                  </Button>
+                ) : (
+                  <p className="mt-2 text-[11px] text-muted-foreground/70 leading-relaxed">
+                    長按上方文字即可選取複製。
+                  </p>
+                )}
               </div>
             </div>
           </Card>
