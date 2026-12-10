@@ -486,7 +486,7 @@ export default function Pay() {
                                   <div>
                                     <div className="font-bold text-foreground/90 text-base md:text-lg">放心交給安全系統</div>
                                     <div className="text-xs md:text-sm text-muted-foreground mt-1.5 leading-relaxed">
-                                      點擊下方按鈕後，您將進入綠界的 256-bit SSL 加密通道。付款完成後，系統會自動引導您回來，<strong className="text-foreground font-medium">我們會在成功頁面等您。</strong>
+                                      點擊下方按鈕後，您將進入綠界的 256-bit SSL 加密通道。付款完成後，綠界會寄通知信到您填寫的 E-mail，志工將於 24 小時內完成造冊。
                                     </div>
                                   </div>
                                 </div>
