@@ -51,17 +51,20 @@ import { DEITIES } from "@/data/deities";
 
 export default function Pay() {
   
-  const handleTrackCheckout = (planName: string, price: number, deityName: string) => {
+  const handleTrackCheckout = (planId: string, planName: string, price: number, deityName: string) => {
     if (typeof window !== "undefined") {
       window.gtag?.('event', 'begin_checkout', {
         currency: 'TWD',
         value: price,
-        items: [{ item_name: `${deityName}-${planName}`, price: price }]
+        items: [{ item_id: planId, item_name: `${deityName}-${planName}`, price: price, quantity: 1 }]
       });
       window.fbq?.('track', 'InitiateCheckout', {
+        content_ids: [planId],
         content_name: planName,
+        content_type: 'product',
         value: price,
-        currency: 'TWD'
+        currency: 'TWD',
+        num_items: 1
       });
     }
   };
@@ -434,7 +437,7 @@ export default function Pay() {
                                     target="_blank"
                                     rel="noreferrer"
                                     className="block w-full"
-                                    onClick={() => handleTrackCheckout(p.name, p.price, d.name)}
+                                    onClick={() => handleTrackCheckout(p.id, p.name, p.price, d.name)}
                                   >
                                     <Button className="w-full h-14 md:h-16 bg-primary hover:bg-primary/90 text-primary-foreground text-sm md:text-lg font-bold shadow-xl transition-all active:scale-95 tracking-[0.1em] md:tracking-[0.15em] group">
                                       前往綠界安全通道，護持 NT${p.price.toLocaleString()} <ArrowRight className="h-4 w-4 md:h-5 md:w-5 ml-2 group-hover:translate-x-1 transition-transform" />
