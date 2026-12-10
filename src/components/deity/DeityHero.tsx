@@ -43,6 +43,9 @@ import { type Deity } from "@/lib/siteData";
 export default function DeityHero({ d }: { d: Deity }) {
   const [promiseExpanded, setPromiseExpanded] = useState(false);
 
+  // ── 第 1 期 1.5：最低價取自該本尊 plans（綠度母 680、其餘 490），不再寫死。
+  const minPrice = Math.min(...d.plans.map((p) => p.price));
+
   const scrollToId = (id: string) => {
     const el = document.getElementById(id);
 
@@ -345,7 +348,7 @@ export default function DeityHero({ d }: { d: Deity }) {
                 text-muted-foreground/60
               "
             >
-              ✔ NT$490 起・當天造冊・公開修法
+              ✔ NT${minPrice.toLocaleString()} 起・24h 內志工造冊・公開修法
             </p>
 
           </div>
