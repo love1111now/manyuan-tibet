@@ -7,6 +7,7 @@ import SiteHeader from "@/components/SiteHeader";
 import { useEffect } from "react";
 import SiteFooter from "@/components/SiteFooter";
 import StickyCta from "@/components/StickyCta";
+import FloatingFb from "@/components/FloatingFb";
 import TreasuryQuiz from "@/components/TreasuryQuiz";
 // 🟢 AI SEO 必備：引入 Helmet 動態注入首頁專屬 SEO 與清單結構化資料
 import { Helmet } from "react-helmet-async";
@@ -160,7 +161,7 @@ export default function Home() {
 
         <section aria-labelledby="trust-heading" className="mx-auto max-w-6xl px-4 py-16 md:py-24"><div className="text-center max-w-3xl mx-auto"><div className="inline-flex items-center gap-2 text-[10px] md:text-xs tracking-[0.3em] uppercase text-primary font-bold mb-4 bg-primary/5 px-3 py-1.5 rounded-sm"><ShieldCheck className="w-4 h-4" /> 清楚說明・安心選擇</div><h2 id="trust-heading" className="font-display text-4xl md:text-6xl tracking-tight">在決定之前，先把事情看懂</h2><p className="mt-6 readable text-muted-foreground text-base md:text-lg leading-relaxed">我們不以個案故事或結果保證催促您。先了解法門、流程、費用與付款方式，再決定是否參與，才是更安心的選擇。</p></div><div className="mt-10 grid gap-5 md:grid-cols-3">{[["法門先說清楚","每一項法事都有對應的本尊、經典脈絡與適合情境，先理解再選擇。"],["付款流程透明","本站不要求您在網站表單重複填寫祈願資料；需要的登記資訊依各方案說明，在綠界付款流程中完成。"],["不保證世俗結果","祈願與修持不是交易或結果保證。網站會清楚區分宗教信仰、文化傳統與可驗證的行政流程。"]].map(([title,body])=><Card key={title} className="p-7 md:p-8 gold-border bg-card/70 paper-grain"><div className="h-10 w-10 rounded-full border border-primary/30 bg-primary/10 flex items-center justify-center text-primary mb-5"><ShieldCheck className="w-5 h-5" aria-hidden="true" /></div><h3 className="font-display text-2xl text-foreground/90">{title}</h3><p className="mt-3 text-sm md:text-base leading-relaxed text-muted-foreground">{body}</p></Card>)}</div><div className="mt-10 text-center"><Link href="/proof" className="inline-flex items-center gap-2 text-sm font-bold text-primary hover:underline">查看完整透明說明 <ArrowRight className="w-4 h-4" /></Link></div></section>
       </main>
-      <SiteFooter /><StickyCta />
+      <SiteFooter /><StickyCta /><FloatingFb />
     </div>
   );
 }

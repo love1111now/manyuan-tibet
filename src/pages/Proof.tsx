@@ -8,6 +8,7 @@ Design philosophy: Neo-thangka noir (Professional Consultant Upgrade)
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import StickyCta from "@/components/StickyCta";
+import FloatingFb from "@/components/FloatingFb";
 // 🟢 AI SEO 必備：引入 Helmet 動態注入 SEO 與結構化資料
 import { Helmet } from "react-helmet-async"; 
 
@@ -232,6 +233,7 @@ export default function Proof() {
 
       <SiteFooter />
       <StickyCta />
+      <FloatingFb />
     </div>
   );
 }
