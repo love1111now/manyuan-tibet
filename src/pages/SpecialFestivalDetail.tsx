@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "wouter";
 import { ArrowLeft, ArrowRight, Flag, Gem, Flame, ShieldCheck } from "lucide-react";
@@ -6,6 +6,7 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import StickyCta from "@/components/StickyCta";
 import FloatingFb from "@/components/FloatingFb";
+import { trackEvent } from "@/lib/tracking";
 
 function DocumentaryImage({ src, alt, className = "", priority = false, fit = "cover" }: { src: string; alt: string; className?: string; priority?: boolean; fit?: "cover" | "contain" }) {
   return (
@@ -158,6 +159,27 @@ export default function SpecialFestivalDetail({ slug }: { slug: string }) {
 
   const Icon = data.icon;
   const checkoutUrl = SPECIAL_FESTIVAL_CHECKOUT_URLS[slug as FestivalSlug];
+  // ── 第 1 期 1.2：祭典「立即登記」補 InitiateCheckout（原先完全漏計）──
+  const handleFestivalCheckout = () => {
+    trackEvent("begin_checkout", {
+      currency: "TWD",
+      value: 6000,
+      content_ids: [`festival-${slug}`],
+      content_name: data.title,
+      content_type: "product",
+      num_items: 1,
+      items: [
+        {
+          item_id: `festival-${slug}`,
+          item_name: data.title,
+          price: 6000,
+          currency: "TWD",
+          quantity: 1,
+        },
+      ],
+    });
+  };
+
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -213,7 +235,7 @@ export default function SpecialFestivalDetail({ slug }: { slug: string }) {
                       <p className="mt-2 text-sm text-muted-foreground">一席一願｜一季為一期的專屬護持安排</p>
                     </div>
                     <div className="md:w-64">
-                      <a href={checkoutUrl} target="_blank" rel="noreferrer" className="flex w-full items-center justify-center rounded-md bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                      <a href={checkoutUrl} target="_blank" rel="noreferrer" onClick={handleFestivalCheckout} className="flex w-full items-center justify-center rounded-md bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                         NT$6,000｜立即登記
                         <ArrowRight className="ml-2 h-4 w-4" />
                       </a>
@@ -314,7 +336,7 @@ export default function SpecialFestivalDetail({ slug }: { slug: string }) {
             <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
               首發每項僅 18 席，NT$6,000 一次完成登記與一季護持。願真正珍惜這份因緣的人，能在一季之中持續被憶念、被回向，也讓自己在日常裡持續與善法相應。
             </p>
-            <a href={checkoutUrl} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 rounded-md bg-primary px-7 py-3 text-sm font-bold text-primary-foreground shadow-lg transition hover:opacity-90">
+            <a href={checkoutUrl} target="_blank" rel="noreferrer" onClick={handleFestivalCheckout} className="mt-6 inline-flex items-center gap-2 rounded-md bg-primary px-7 py-3 text-sm font-bold text-primary-foreground shadow-lg transition hover:opacity-90">
               NT$6,000｜立即登記
               <ArrowRight className="h-4 w-4" />
             </a>
