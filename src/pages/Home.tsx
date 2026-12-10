@@ -4,6 +4,7 @@
 */
 
 import SiteHeader from "@/components/SiteHeader";
+import { useEffect } from "react";
 import SiteFooter from "@/components/SiteFooter";
 import StickyCta from "@/components/StickyCta";
 import TreasuryQuiz from "@/components/TreasuryQuiz";
@@ -33,7 +34,30 @@ import { VISUALS, HOME_TESTIMONIALS } from "@/lib/siteData";
 import { DEITIES } from "@/data/deities";
 
 export default function Home() {
-  
+
+  // ── 第 1 期 1.4：首頁補 ViewContent（比照 Deity.tsx，載入後 800ms）。
+  // 首頁無單一方案，不帶 value、不編造價格。
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const timer = setTimeout(() => {
+      window.fbq?.("track", "ViewContent", {
+        content_ids: DEITIES.map((d) => d.key),
+        content_name: "滿願藏庫首頁",
+        content_type: "product",
+        currency: "TWD",
+      });
+      window.gtag?.("event", "view_item", {
+        currency: "TWD",
+        items: DEITIES.map((d) => ({
+          item_id: d.key,
+          item_name: d.name,
+          item_category: d.primaryIntent,
+        })),
+      });
+    }, 800);
+    return () => clearTimeout(timer);
+  }, []);
+
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };

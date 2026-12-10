@@ -20,36 +20,28 @@ interface DeityFaqAndCrossSellProps {
 
 export default function DeityFaqAndCrossSell({ d }: DeityFaqAndCrossSellProps) {
 
-  // 終局 CTA 點擊追蹤
+  // ── 第 1 期 1.7：終局 CTA 只捲動到方案區，不再計成結帳。
+  // 原先在此發 begin_checkout／InitiateCheckout，但按鈕並不去結帳，造成 InitiateCheckout 灌水。
+  // 改發 ViewPlans（與 DeityPlanSelection.tsx 同一事件格式）。
   const handleFinalCta = () => {
     if (typeof window === "undefined") return;
 
-    const hotPlan = d.plans?.find((p) => p.hot) ?? d.plans?.[0];
-    if (!hotPlan) return;
-
-    // GA4
-    window.gtag?.("event", "begin_checkout", {
+    // FB Pixel — 自訂事件：進入方案區
+    window.fbq?.("trackCustom", "ViewPlans", {
+      content_name: d.name,
+      content_ids: d.plans.map((p) => p.id),
       currency: "TWD",
-      value: hotPlan.price,
-      items: [
-        {
-          item_id: hotPlan.id,
-          item_name: `${d.name}-${hotPlan.name}`,
-          price: hotPlan.price,
-          currency: "TWD",
-          quantity: 1,
-        },
-      ],
     });
 
-    // FB Pixel
-    window.fbq?.("track", "InitiateCheckout", {
-      content_ids: [hotPlan.id],
-      content_name: hotPlan.name,
-      content_type: "product",
-      value: hotPlan.price,
-      currency: "TWD",
-      num_items: 1,
+    // GA4
+    window.gtag?.("event", "view_item_list", {
+      item_list_name: d.name,
+      items: d.plans.map((p) => ({
+        item_id: p.id,
+        item_name: `${d.name}-${p.name}`,
+        price: p.price,
+        currency: "TWD",
+      })),
     });
   };
 

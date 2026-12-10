@@ -6,7 +6,7 @@ Design philosophy: Neo-thangka noir (Mobile Typography & UX Defense)
 - 100% Unabbreviated Production Ready Code.
 */
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import StickyCta from "@/components/StickyCta";
@@ -49,19 +49,82 @@ import { Link } from "wouter";
 // 🚨 關鍵修正：將 DEITIES 來源從 @/lib/siteData 改為 @/data/deities
 import { DEITIES } from "@/data/deities";
 
+
+// ── 第 1 期 1.4：全站方案 id 與 GA4 items（模組常數，供 ViewContent／ViewPlans 共用）──
+const ALL_PLAN_IDS = DEITIES.flatMap((d) => d.plans.map((p) => p.id));
+const ALL_PLAN_ITEMS = DEITIES.flatMap((d) =>
+  d.plans.map((p) => ({
+    item_id: p.id,
+    item_name: `${d.name}-${p.name}`,
+    price: p.price,
+    currency: "TWD",
+  }))
+);
+
 export default function Pay() {
-  
-  const handleTrackCheckout = (planName: string, price: number, deityName: string) => {
+
+  // ── 第 1 期 1.4：/pay 補 ViewContent（value 490 為該頁實際最低方案價）
+  // 與 ViewPlans（方案總覽區進入視窗 20% 時觸發，一頁一次，比照 DeityPlanSelection.tsx）。
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const timer = setTimeout(() => {
+      window.fbq?.("track", "ViewContent", {
+        content_ids: ALL_PLAN_IDS,
+        content_name: "法事方案與登記",
+        content_type: "product",
+        value: 490,
+        currency: "TWD",
+      });
+      window.gtag?.("event", "view_item", {
+        currency: "TWD",
+        value: 490,
+        items: ALL_PLAN_ITEMS,
+      });
+    }, 800);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const plansViewRef = useRef<HTMLElement>(null);
+  const plansTrackedRef = useRef(false);
+
+  useEffect(() => {
+    const el = plansViewRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !plansTrackedRef.current) {
+          plansTrackedRef.current = true;
+          window.fbq?.("trackCustom", "ViewPlans", {
+            content_name: "法事方案與登記",
+            content_ids: ALL_PLAN_IDS,
+            currency: "TWD",
+          });
+          window.gtag?.("event", "view_item_list", {
+            item_list_name: "法事方案與登記",
+            items: ALL_PLAN_ITEMS,
+          });
+        }
+      },
+      { threshold: 0.2 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const handleTrackCheckout = (planId: string, planName: string, price: number, deityName: string) => {
     if (typeof window !== "undefined") {
       window.gtag?.('event', 'begin_checkout', {
         currency: 'TWD',
         value: price,
-        items: [{ item_name: `${deityName}-${planName}`, price: price }]
+        items: [{ item_id: planId, item_name: `${deityName}-${planName}`, price: price, quantity: 1 }]
       });
       window.fbq?.('track', 'InitiateCheckout', {
+        content_ids: [planId],
         content_name: planName,
+        content_type: 'product',
         value: price,
-        currency: 'TWD'
+        currency: 'TWD',
+        num_items: 1
       });
     }
   };
@@ -317,7 +380,7 @@ export default function Pay() {
         <div className="tibetan-divider h-12 opacity-60 mt-12" aria-hidden />
 
         {/* 方案列表總覽 */}
-        <section className="rounded-xl p-2 md:p-0 pt-8">
+        <section ref={plansViewRef} className="rounded-xl p-2 md:p-0 pt-8">
           <div className="text-[10px] md:text-xs tracking-[0.3em] uppercase text-muted-foreground font-bold mb-2">Restoration Catalog</div>
           <h2 className="font-display text-3xl md:text-5xl text-foreground/90">全站修復計畫總案冊</h2>
           <p className="mt-4 readable text-muted-foreground max-w-prose text-base md:text-lg">
@@ -423,7 +486,7 @@ export default function Pay() {
                                   <div>
                                     <div className="font-bold text-foreground/90 text-base md:text-lg">放心交給安全系統</div>
                                     <div className="text-xs md:text-sm text-muted-foreground mt-1.5 leading-relaxed">
-                                      點擊下方按鈕後，您將進入綠界的 256-bit SSL 加密通道。付款完成後，系統會自動引導您回來，<strong className="text-foreground font-medium">我們會在成功頁面等您。</strong>
+                                      點擊下方按鈕後，您將進入綠界的 256-bit SSL 加密通道。付款完成後，綠界會寄通知信到您填寫的 E-mail，志工將於 24 小時內完成造冊。
                                     </div>
                                   </div>
                                 </div>
@@ -434,7 +497,7 @@ export default function Pay() {
                                     target="_blank"
                                     rel="noreferrer"
                                     className="block w-full"
-                                    onClick={() => handleTrackCheckout(p.name, p.price, d.name)}
+                                    onClick={() => handleTrackCheckout(p.id, p.name, p.price, d.name)}
                                   >
                                     <Button className="w-full h-14 md:h-16 bg-primary hover:bg-primary/90 text-primary-foreground text-sm md:text-lg font-bold shadow-xl transition-all active:scale-95 tracking-[0.1em] md:tracking-[0.15em] group">
                                       前往綠界安全通道，護持 NT${p.price.toLocaleString()} <ArrowRight className="h-4 w-4 md:h-5 md:w-5 ml-2 group-hover:translate-x-1 transition-transform" />

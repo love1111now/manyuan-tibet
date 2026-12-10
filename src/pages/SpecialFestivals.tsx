@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "wouter";
 import { ArrowRight, Flag, Gem, Flame, ShieldCheck } from "lucide-react";
@@ -35,7 +35,64 @@ const FESTIVALS = [
   },
 ] as const;
 
+// ── 第 1 期 1.4：祭典 id 與 GA4 items（模組常數，與祭典細頁的 `festival-${slug}` 命名一致）──
+const FESTIVAL_IDS = FESTIVALS.map((f) => `festival-${f.slug}`);
+const FESTIVAL_ITEMS = FESTIVALS.map((f) => ({
+  item_id: `festival-${f.slug}`,
+  item_name: f.title,
+  price: 6000,
+  currency: "TWD",
+}));
+
 export default function SpecialFestivals() {
+
+  // ── 第 1 期 1.4：祭典列表補 ViewContent＋ViewPlans（三項皆 NT$6,000／一季）。
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const timer = setTimeout(() => {
+      window.fbq?.("track", "ViewContent", {
+        content_ids: FESTIVAL_IDS,
+        content_name: "特別祭典",
+        content_type: "product",
+        value: 6000,
+        currency: "TWD",
+      });
+      window.gtag?.("event", "view_item", {
+        currency: "TWD",
+        value: 6000,
+        items: FESTIVAL_ITEMS,
+      });
+    }, 800);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const plansViewRef = useRef<HTMLElement>(null);
+  const plansTrackedRef = useRef(false);
+
+  useEffect(() => {
+    const el = plansViewRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !plansTrackedRef.current) {
+          plansTrackedRef.current = true;
+          window.fbq?.("trackCustom", "ViewPlans", {
+            content_name: "特別祭典",
+            content_ids: FESTIVAL_IDS,
+            currency: "TWD",
+          });
+          window.gtag?.("event", "view_item_list", {
+            item_list_name: "特別祭典",
+            items: FESTIVAL_ITEMS,
+          });
+        }
+      },
+      { threshold: 0.2 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Helmet>
@@ -80,7 +137,7 @@ export default function SpecialFestivals() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-5 md:px-8 pt-14 md:pt-20">
+        <section ref={plansViewRef} className="mx-auto max-w-6xl px-5 md:px-8 pt-14 md:pt-20">
           <div className="grid gap-6 md:grid-cols-3">
             {FESTIVALS.map((item) => {
               const Icon = item.icon;
