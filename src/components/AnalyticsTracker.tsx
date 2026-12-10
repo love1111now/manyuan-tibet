@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "wouter";
-import { trackPageView } from "@/lib/tracking";
+import { captureAttribution, trackPageView } from "@/lib/tracking";
 
 
 /**
@@ -15,6 +15,9 @@ export default function AnalyticsTracker() {
 
     // 1. 頁面切換後立即將捲動位置重置於頂部
     window.scrollTo(0, 0);
+
+    // ── 第 3 期 3.1：進站時擷取 UTM／fbclid 存入 sessionStorage（當次工作階段）──
+    captureAttribution();
 
     /**
      * 2. 數據追蹤邏輯

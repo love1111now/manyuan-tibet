@@ -12,7 +12,7 @@
 */
 
 import { useEffect, useState } from "react";
-import { trackEvent } from "@/lib/tracking";
+import { getCheckoutUrl, trackEvent } from "@/lib/tracking";
 import { ArrowUp, MessageCircle, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLocation, Link } from "wouter";
@@ -60,7 +60,7 @@ export default function StickyCta() {
     return (
       <div className="fixed bottom-4 left-0 right-0 z-50 flex justify-center px-4 md:hidden pb-[env(safe-area-inset-bottom)] animate-in fade-in slide-in-from-bottom-4 duration-300">
         <a
-          href={festival.url}
+          href={getCheckoutUrl(festival.url)}
           target="_blank"
           rel="noreferrer"
           onClick={() => {
@@ -100,7 +100,7 @@ export default function StickyCta() {
     return (
       <div className="fixed bottom-6 left-0 right-0 z-50 flex justify-center px-4 md:hidden pb-[env(safe-area-inset-bottom)] animate-in fade-in slide-in-from-bottom-4 duration-300">
         <a
-          href={hotPlan.url}
+          href={getCheckoutUrl(hotPlan.url)}
           target="_blank"
           rel="noreferrer"
           onClick={() => {

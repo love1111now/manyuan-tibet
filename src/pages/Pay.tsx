@@ -44,6 +44,7 @@ import { DEITIES } from "@/data/deities";
 
 // ── 第 2 期 2.4：/pay 常駐提示共用 2.5 的 REMARK_TEMPLATE，避免兩邊寫法分叉 ──
 import { REMARK_TEMPLATE } from "@/components/deity/DeityPlanSelection";
+import { getCheckoutUrl } from "@/lib/tracking";
 
 
 // ── 第 1 期 1.4：全站方案 id 與 GA4 items（模組常數，供 ViewContent／ViewPlans 共用）──
@@ -463,7 +464,7 @@ export default function Pay() {
 
                           {/* ── 第 2 期 2.4：一段式直連綠界（Dialog 已移除；寫法比照本尊頁一段式）── */}
                           <a
-                            href={p.url}
+                            href={getCheckoutUrl(p.url)}
                             target="_blank"
                             rel="noreferrer"
                             className="block w-full"

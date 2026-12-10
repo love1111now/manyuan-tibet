@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowRight } from "lucide-react";
 import { type Deity } from "@/lib/siteData";
+import { getCheckoutUrl } from "@/lib/tracking";
 
 // ── 第 2 期 2.5：綠界備註欄可複製範本（只給欄位，不寫範例內容）──
 // 2.4（/pay 一段式）上線時，Pay.tsx 的常駐提示應共用此字串，避免兩邊寫法分叉。
@@ -151,7 +152,7 @@ export default function DeityPlanSelection({ d }: { d: Deity }) {
             {/* ── 付款 CTA ── */}
             <div className="mt-8 pt-6 border-t border-border/40 space-y-3">
               <a
-                href={p.url}
+                href={getCheckoutUrl(p.url)}
                 target="_blank"
                 rel="noreferrer"
                 onClick={() => {
