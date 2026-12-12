@@ -192,6 +192,8 @@ export default function DeityHero({ d }: { d: Deity }) {
                   <img
                     src={d.heroImage}
                     alt={d.name}
+                    loading="eager"
+                    fetchPriority="high"
                     className="
                       block
                       w-full
@@ -253,6 +255,8 @@ export default function DeityHero({ d }: { d: Deity }) {
                   <img
                     src={d.heroImage}
                     alt={d.name}
+                    loading="eager"
+                    fetchPriority="high"
                     className="
                       block
                       w-full
